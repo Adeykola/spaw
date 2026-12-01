@@ -1,0 +1,11 @@
+/* The volunteer certificate (certificate.html): the attendee picture page's
+   layout (attending.css), with a landscape preview. */
+.certificate-grid { grid-template-columns: minmax(250px, 0.7fr) minmax(320px, 1.3fr); }
+.certificate-preview { width: 100%; }
+.certificate-preview canvas { aspect-ratio: 2560 / 1811; }
+.attending-workspace .btn-ghost { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .certificate-grid { grid-template-columns: 1fr; }
+  .certificate-preview { width: 100%; }
+}

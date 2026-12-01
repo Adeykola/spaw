@@ -666,6 +666,17 @@
       mustWrite(FORM_KEYS.community_members, list);
       return member;
     },
+    // A volunteer's certificate (certificate.html): the name, and an ID
+    // numbered in the order of first download. Null when there's no one.
+    async volunteerCertificate(email) {
+      await wait(300);
+      const v = Store.read(FORM_KEYS.volunteers, []).find((x) => lower(x.email) === lower(String(email || "").trim()) && x.status !== "declined");
+      if (!v) return null;
+      const issued = Store.read("volunteerCertificates", []);
+      let i = issued.indexOf(v.id);
+      if (i < 0) { issued.push(v.id); Store.write("volunteerCertificates", issued); i = issued.length - 1; }
+      return { name: v.fullName, certificateId: `SPAW26-VOL-${String(i + 1).padStart(5, "0")}` };
+    },
     async eventCounts() {
       const counts = {};
       Store.read(FORM_KEYS.registrations, []).forEach((r) => {
@@ -817,6 +828,7 @@
       const r = await rpc("submit_community_member", { payload });
       return { ...payload, id: r.id, submittedAt: r.submittedAt };
     },
+    async volunteerCertificate(email) { return rpc("volunteer_certificate", { p_email: email }); },
     async eventCounts() {
       const rows = await rpc("event_counts", {});
       return Object.fromEntries((rows || []).map((r) => [r.event_id, Number(r.registered)]));

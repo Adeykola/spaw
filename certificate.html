@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Volunteer certificate — Dr AjokeSings</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="description" content="SPAW 2.0 volunteers: download your certificate of appreciation.">
+<meta name="theme-color" content="#0a0908">
+<meta property="og:title" content="Volunteer certificate — SPAW 2.0">
+<meta property="og:description" content="SPAW 2.0 volunteers: download your certificate of appreciation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/attending.css">
+<link rel="stylesheet" href="css/certificate.css">
+</head>
+<!-- Volunteers type the email they volunteered with and get their
+     certificate of appreciation, made in the browser (js/certificate.js). -->
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-site-header>
+  <div class="wrap">
+    <a href="./" class="brand attending-brand" aria-label="Dr AjokeSings — home">Dr AjokeSings</a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul class="primary-nav__list">
+        <li><a href="./">Home</a></li>
+        <li><a href="events">Events</a></li>
+        <li><a href="symphony">Symphony</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a href="events" class="btn btn-solid">Events</a>
+      <button class="menu-toggle" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<nav id="mobile-nav" class="mobile-nav" data-mobile-nav aria-label="Mobile">
+  <ul class="mobile-nav__list">
+    <li><a href="./">Home</a></li><li><a href="events">Events</a></li><li><a href="symphony">Symphony</a></li>
+  </ul>
+</nav>
+
+<main id="main" class="attending-page">
+  <section class="attending-intro" aria-labelledby="certificate-title">
+    <div class="wrap">
+      <p class="eyebrow">SPAW 2.0 · 28 November 2026</p>
+      <h1 id="certificate-title" class="display">Thank you for <em>serving.</em></h1>
+      <p class="attending-intro__text">Type the email you volunteered with to get your certificate of appreciation.</p>
+    </div>
+  </section>
+
+  <section class="attending-workspace" aria-label="Get your volunteer certificate">
+    <div class="wrap attending-workspace__grid certificate-grid">
+      <form class="attending-form" data-certificate-form novalidate>
+        <p class="eyebrow">Volunteers</p>
+        <label class="attending-field" for="certificate-email">
+          <span>Your email</span>
+          <input id="certificate-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="The email you volunteered with" required>
+        </label>
+        <div class="attending-actions">
+          <button type="submit" class="btn btn-solid" data-certificate-find>Get my certificate</button>
+          <button type="button" class="btn btn-ghost" data-certificate-download hidden>Download certificate</button>
+        </div>
+        <p class="attending-status" data-certificate-status role="status" aria-live="polite"></p>
+      </form>
+
+      <figure class="attending-preview certificate-preview">
+        <canvas data-certificate-canvas width="2560" height="1811" role="img" aria-label="Preview of your volunteer certificate"></canvas>
+        <figcaption data-certificate-caption>Your certificate will appear here.</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer class="attending-footer">
+  <div class="wrap"><span>Symphony of Praise &amp; Worship</span><a href="volunteer">Volunteer</a></div>
+</footer>
+
+<script src="js/config.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/backend.js" defer></script>
+<script src="js/navigation.js" defer></script>
+<script src="js/certificate.js" defer></script>
+</body>
+</html>
