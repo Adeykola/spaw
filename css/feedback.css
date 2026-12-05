@@ -1,0 +1,28 @@
+/* Testimonies (testimonies.html) and reviews (SPAW-Review.html): the form
+   landing (pages.css), with a star rating and a thank-you in its place. */
+.feedback-fieldset { border: 0; margin: 0; padding: 0; }
+.feedback-fieldset legend { padding: 0; margin-bottom: var(--space-2xs); font-size: var(--step--1); font-weight: 600; color: var(--gray-on-dark); }
+.field-choices--stack { flex-direction: column; gap: var(--space-xs); }
+
+/* Five stars, right to left in the markup so a hovered or chosen star
+   lights the ones before it (~). */
+.star-rating { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 0.2rem; }
+.star-rating input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-rating label { cursor: pointer; line-height: 1; }
+.star-rating label::before { content: "\2605"; font-size: 2.4rem; color: var(--ink-line); transition: color var(--dur-s), transform var(--dur-s); }
+.star-rating input:checked ~ label::before,
+.star-rating label:hover::before,
+.star-rating label:hover ~ label::before { color: var(--gold); }
+.star-rating label:hover::before { transform: scale(1.1); }
+.star-rating input:focus-visible + label { outline: 2px solid var(--red-bright); outline-offset: 2px; border-radius: 2px; }
+.star-rating__word { order: -1; margin-left: var(--space-s); font-size: var(--step--1); color: var(--gray-on-dark); }
+
+.feedback-done { padding: var(--space-l) 0; }
+.feedback-done:focus { outline: none; }
+.feedback-done__title { font-family: var(--font-display); font-size: var(--step-3); line-height: 1.05; color: var(--paper); }
+.feedback-done__body { margin-top: var(--space-s); color: var(--gray-on-dark); max-width: 48ch; }
+.feedback-done__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-m); margin-top: var(--space-l); }
+
+@media (max-width: 600px) {
+  .feedback-done__actions .btn-ghost { width: 100%; justify-content: center; }
+}

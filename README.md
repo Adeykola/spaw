@@ -47,6 +47,8 @@ The old site on the cPanel server stays there, untouched, but no longer shows at
 | `events.html` | Full calendar, each event with its Register link (the Talent Quest with Apply instead) |
 | `ticket.html` | The ticket page the ticket email links to: the designed ticket, ready to download |
 | `attending.html` | The attendee picture maker (`/attending`): add a name and portrait, then download a personalized concert graphic. |
+| `testimonies.html` | Testimonies (`/testimonies`, also `/testimony`): the link to send participants by email or SMS after an event. Name, email, phone (optional), the event, their testimony, and whether we may share it (with their name, without it, or not at all). A link can fill in the name and email: `/testimonies?name=Ada%20Obi&email=ada@example.com`. They land in Inbox → Testimonies. Live, it needs `supabase/setup-9.sql`. |
+| `SPAW-Review.html` | Reviews (`/SPAW-Review`, also `/spaw-review` and `/review`): the same, with a 1 to 5 star rating, what could be better and whether they'd recommend SPAW. They land in Inbox → Reviews, with the average rating. Live, it needs `supabase/setup-9.sql`. |
 | `certificate.html` | Volunteer certificates (`/certificate`): a volunteer types the email they volunteered with and downloads their SPAW 2.0 certificate of appreciation, with their name, its certificate ID (`SPAW26-VOL-00001`, numbered in the order people first download, and the same every time) and Dr Ajokesings' signature, drawn on `assets/images/spaw-volunteer-certificate.jpg`. Anyone who volunteered and wasn't declined gets one. Live, it needs `supabase/setup-8.sql`. |
 | `about.html` | Story, timeline, principles, recognition |
 | `contact.html` | Contact and booking as one form with two modes |

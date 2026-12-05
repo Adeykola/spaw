@@ -36,6 +36,8 @@
         ["talent", "Talent applicants", ALL],
         ["volunteers", "Volunteers", ALL],
         ["community", "Community members", ALL],
+        ["testimonies", "Testimonies", ALL],
+        ["reviews", "Reviews", ALL],
         ["subscribers", "Newsletter", ALL],
       ],
     },

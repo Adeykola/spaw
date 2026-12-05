@@ -888,6 +888,24 @@ const api = {
     return Backend.forms.submitCommunityMember(payload);
   },
 
+  /* ---- Testimonies (testimonies.html) and reviews (SPAW-Review.html) ---- */
+  async submitTestimony(payload) {
+    await this._delay(300);
+    if (["fullName", "email", "testimony"].some((key) => !payload[key] || !String(payload[key]).trim())) throw new Error("Please complete all required fields before sending.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) throw new Error("That email address doesn't look right.");
+    if (!["name", "anonymous", "private"].includes(payload.permission)) throw new Error("Tell us whether we may share your testimony.");
+    return Backend.forms.submitTestimony(payload);
+  },
+  async submitReview(payload) {
+    await this._delay(300);
+    if (["fullName", "email", "review"].some((key) => !payload[key] || !String(payload[key]).trim())) throw new Error("Please complete all required fields before sending.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) throw new Error("That email address doesn't look right.");
+    const stars = Number(payload.rating);
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new Error("Choose a rating from 1 to 5 stars.");
+    if (!["name", "anonymous", "private"].includes(payload.permission)) throw new Error("Tell us whether we may share your review.");
+    return Backend.forms.submitReview(payload);
+  },
+
   // Open unless the admin has switched them off or the closing date is past.
   applicationsOpen() {
     const s = DB.symphony || {};

@@ -18,6 +18,8 @@
     registrations: { registered: "Registered", cancelled: "Cancelled" },
     volunteers: { new: "New", contacted: "Contacted", confirmed: "On the team", declined: "Not this time" },
     community_members: { new: "New", contacted: "Contacted", active: "Active", inactive: "Inactive" },
+    testimonies: { new: "New", read: "Read", shared: "Shared", archived: "Archived" },
+    reviews: { new: "New", read: "Read", shared: "Shared", archived: "Archived" },
   };
   const pill = (kind, status) => h("span", { class: `status-pill status-pill--${status}`, text: LABELS[kind][status] || status });
   const day = (iso) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -205,6 +207,11 @@
       const members = await Backend.forms.list("community_members");
       Admin.setBadge("community", members.filter((m) => m.status === "new").length);
     } catch (_) { /* setup-6.sql not run yet */ }
+    try {
+      const [testimonies, reviews] = await Promise.all([Backend.forms.list("testimonies"), Backend.forms.list("reviews")]);
+      Admin.setBadge("testimonies", testimonies.filter((t) => t.status === "new").length);
+      Admin.setBadge("reviews", reviews.filter((r) => r.status === "new").length);
+    } catch (_) { /* setup-9.sql not run yet */ }
   }
   Admin.onBadges(refreshCounts);
 
@@ -630,6 +637,127 @@
       drawDetail(first || null);
     },
   });
+
+  /* ===================================================================
+   * Testimonies (testimonies.html) and reviews (SPAW-Review.html)
+   * The same screen for both: what people sent, whether we may share it,
+   * and "Shared" once it has been.
+   * =================================================================== */
+  const PERMISSION = { name: "Yes, with their name", anonymous: "Yes, without their name", private: "No, just for the team" };
+
+  function feedbackScreen(kind, { title, intro, one, page, textKey, textLabel, extraColumns = [], extraDetails = () => [], extraCsv = [], summary }) {
+    // Live, before supabase/setup-9.sql has run there's no table to read.
+    async function listAll() {
+      try { return await Backend.forms.list(kind); } catch (err) {
+        if (new RegExp(kind).test(err.message || "") && /schema cache|does not exist|not find/i.test(err.message || "")) {
+          throw new Error(`${title} aren't kept yet: run supabase/setup-9.sql in Supabase (SQL Editor), then open this screen again. Until then the /${page} page can't send.`);
+        }
+        throw err;
+      }
+    }
+
+    return {
+      async render(panel) {
+        const heading = head(title, intro);
+        const all = await loadOr(panel, heading, listAll);
+        if (!all) return;
+        all.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+        let openId = null;
+
+        const status = select([["all", "Every status"], ...Object.entries(LABELS[kind])], "all", "Status");
+        const share = select([["all", "Shareable or not"], ...Object.entries(PERMISSION)], "all", "May we share it");
+        const q = searchBox(`Find a name, email or word in the ${one}`);
+        const count = h("span", { class: "inbox-count" });
+        const pages = pager(() => drawList());
+        const listHost = h("div");
+        const detailHost = h("div", { class: "detail-panel" });
+
+        const shown = () => all.filter((x) =>
+          (status.value === "all" || x.status === status.value) &&
+          (share.value === "all" || x.permission === share.value) &&
+          (!q.value.trim() || [x.fullName, x.email, x.phone, x.event, x[textKey], x.improve, x.id].join(" ").toLowerCase().includes(q.value.trim().toLowerCase())));
+
+        const excerpt = (s) => { const t = String(s || "").replace(/\s+/g, " "); return t.length > 70 ? `${t.slice(0, 70)}…` : t; };
+        function drawList() {
+          const items = shown();
+          count.textContent = plural(items.length, one);
+          const rows = pages.slice(items);
+          if (!items.length) {
+            listHost.replaceChildren(h("p", { class: "admin-empty", text: all.length ? "Nothing matches these filters." : `Nothing yet. The page to share is /${page}.` }));
+            return;
+          }
+          listHost.replaceChildren(pages.node, table([
+            ["Name", (x) => x.fullName],
+            ...extraColumns,
+            [textLabel, (x) => excerpt(x[textKey])],
+            ["Share", (x) => ({ name: "With name", anonymous: "Anonymously", private: "No" })[x.permission] || ""],
+            ["Status", (x) => pill(kind, x.status)],
+            ["Sent", (x) => day(x.submittedAt)],
+          ], rows, { onOpen: (x) => { openId = x.id; drawList(); drawDetail(x); }, isCurrent: (x) => x.id === openId }));
+        }
+
+        function drawDetail(x) {
+          if (!x) { detailHost.replaceChildren(h("p", { class: "detail-panel__empty", text: `Choose a ${one} to read it.` })); return; }
+          const wa = whatsappLink(x.phone);
+          detailHost.replaceChildren(
+            h("p", { class: "admin-card__title", text: x.fullName }),
+            h("div", { class: "admin-field" }, [h("span", { text: "Status" }), statusControl(kind, x, drawList)]),
+            details([
+              ["Reference", x.id], ["Email", mailto(x.email, "Thank you from Dr AjokeSings")], ["Phone", tel(x.phone)],
+              ["Event", x.event],
+              ...extraDetails(x),
+              [textLabel, x[textKey]],
+              ["May we share it", PERMISSION[x.permission]],
+              ["Sent", Admin.fmtDate(x.submittedAt)],
+            ]),
+            h("div", { class: "pe-actions-row inbox-actions" }, [
+              h("a", { class: "btn btn-solid", href: `mailto:${x.email}?subject=${encodeURIComponent("Thank you from Dr AjokeSings")}` }, "Email them"),
+              wa ? h("a", { class: "pe-small-btn", href: wa, target: "_blank", rel: "noopener" }, "WhatsApp them") : null,
+              deleteControl(kind, x, `this ${one}`, () => { all.splice(all.indexOf(x), 1); openId = null; drawList(); drawDetail(null); }),
+            ].filter(Boolean)),
+            noteControl(kind, x)
+          );
+        }
+
+        const csv = btn("Download spreadsheet", () => downloadCsv(`${kind}-${stamp()}.csv`, [
+          ["Reference", (x) => x.id], ["Sent", (x) => x.submittedAt], ["Status", (x) => LABELS[kind][x.status]],
+          ["Name", (x) => x.fullName], ["Email", (x) => x.email], ["Phone", (x) => x.phone], ["Event", (x) => x.event],
+          ...extraCsv, [textLabel, (x) => x[textKey]],
+          ["May we share it", (x) => PERMISSION[x.permission]], ["Notes", (x) => x.note],
+        ], shown()));
+
+        [status, share].forEach((s) => s.addEventListener("change", () => { pages.reset(); drawList(); }));
+        q.addEventListener("input", () => { pages.reset(); drawList(); });
+        panel.replaceChildren(heading, ...(summary ? [summary(all)] : []), h("div", { class: "inbox-bar" }, [status, share, q, count, csv]), h("div", { class: "admin-layout inbox-layout" }, [listHost, detailHost]));
+        drawList();
+        const first = shown()[0];
+        if (first) { openId = first.id; drawList(); }
+        drawDetail(first || null);
+      },
+    };
+  }
+
+  Admin.register("testimonies", feedbackScreen("testimonies", {
+    title: "Testimonies",
+    intro: "Testimonies sent at /testimonies, the link to share by email and SMS. Check whether each person said we may share theirs before posting it. Notes are only for the admin team.",
+    one: "testimony", page: "testimonies", textKey: "testimony", textLabel: "Testimony",
+  }));
+
+  Admin.register("reviews", feedbackScreen("reviews", {
+    title: "Reviews",
+    intro: "Reviews sent at /SPAW-Review, the link to share by email and SMS. Check whether each person said we may share theirs before posting it. Notes are only for the admin team.",
+    one: "review", page: "SPAW-Review", textKey: "review", textLabel: "Review",
+    extraColumns: [["Rating", (x) => starText(x.rating)]],
+    extraDetails: (x) => [["Rating", `${starText(x.rating)} (${x.rating} of 5)`], ["Would recommend SPAW", x.recommend], ["Could do better", x.improve]],
+    extraCsv: [["Rating", (x) => x.rating], ["Would recommend", (x) => x.recommend], ["Could do better", (x) => x.improve]],
+    // The average, and how many gave each number of stars.
+    summary: (all) => {
+      if (!all.length) return h("span");
+      const avg = all.reduce((s, x) => s + Number(x.rating || 0), 0) / all.length;
+      const each = [5, 4, 3, 2, 1].map((n) => `${n}★ ${all.filter((x) => Number(x.rating) === n).length}`).join(" · ");
+      return h("p", { class: "admin-card__title", text: `Average ${avg.toFixed(1)} of 5 from ${plural(all.length, "review")} · ${each}` });
+    },
+  }));
 
   /* ===================================================================
    * Registrations

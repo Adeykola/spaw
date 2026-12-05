@@ -568,13 +568,15 @@
     registrations: ["registered", "cancelled"],
     volunteers: ["new", "contacted", "confirmed", "declined"],
     community_members: ["new", "contacted", "active", "inactive"],
+    testimonies: ["new", "read", "shared", "archived"],
+    reviews: ["new", "read", "shared", "archived"],
   };
   const newRef = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 6).toUpperCase()}${Date.now().toString(36).slice(-4).toUpperCase()}`;
   const statusOf = (s, list) => {
     const v = String(s || "").toLowerCase().replace(/\s+/g, "-");
     return list.includes(v) ? v : list[0];
   };
-  const FORM_KEYS = { enquiries: "enquiries", applications: "talentApplications", registrations: "registrations", subscribers: "newsletter", volunteers: "volunteers", community_members: "communityMembers" };
+  const FORM_KEYS = { enquiries: "enquiries", applications: "talentApplications", registrations: "registrations", subscribers: "newsletter", volunteers: "volunteers", community_members: "communityMembers", testimonies: "testimonies", reviews: "reviews" };
   // The answers to an event's own questions, kept to a sensible size (the
   // database trims them the same way, setup-4.sql).
   function cleanAnswers(list) {
@@ -595,6 +597,7 @@
     if (kind === "registrations") return { ...r, status: r.status || "registered", note: r.note || "", source: r.source || "website", answers: Array.isArray(r.answers) ? r.answers : [] };
     if (kind === "volunteers") return { ...r, status: statusOf(r.status, STATUS.volunteers), note: r.note || "", teams: r.teams || [], days: r.days || [] };
     if (kind === "community_members") return { ...r, status: statusOf(r.status, STATUS.community_members), note: r.note || "" };
+    if (kind === "testimonies" || kind === "reviews") return { ...r, status: statusOf(r.status, STATUS[kind]), note: r.note || "" };
     return r;
   }
   const demoKeyOf = (kind, r) => (kind === "subscribers" ? (typeof r === "string" ? r : r.email) : r.id);
@@ -665,6 +668,21 @@
       list.push(member);
       mustWrite(FORM_KEYS.community_members, list);
       return member;
+    },
+    // Testimonies (testimonies.html) and reviews (SPAW-Review.html).
+    async submitTestimony(payload) {
+      const list = Store.read(FORM_KEYS.testimonies, []);
+      const testimony = { id: newRef("TST"), submittedAt: now(), status: "new", note: "", ...payload };
+      list.push(testimony);
+      mustWrite(FORM_KEYS.testimonies, list);
+      return testimony;
+    },
+    async submitReview(payload) {
+      const list = Store.read(FORM_KEYS.reviews, []);
+      const review = { id: newRef("REV"), submittedAt: now(), status: "new", note: "", ...payload, rating: Number(payload.rating) };
+      list.push(review);
+      mustWrite(FORM_KEYS.reviews, list);
+      return review;
     },
     // A volunteer's certificate (certificate.html): the name, and an ID
     // numbered in the order of first download. Null when there's no one.
@@ -782,10 +800,14 @@
       const d = r.data || {};
       return { ...d, id: r.id, fullName: r.full_name, email: r.email, phone: r.phone || "", status: r.status, note: r.note || "", submittedAt: r.submitted_at, updatedAt: r.updated_at, updatedBy: r.updated_by };
     }
+    if (kind === "testimonies" || kind === "reviews") {
+      const d = r.data || {};
+      return { ...d, id: r.id, fullName: r.full_name, email: r.email, phone: r.phone || "", rating: r.rating, status: r.status, note: r.note || "", submittedAt: r.submitted_at, updatedAt: r.updated_at, updatedBy: r.updated_by };
+    }
     return r;
   }
   const ROW_FIELDS = { status: "status", note: "note", rating: "rating", checkedIn: "checked_in", checkedInAt: "checked_in_at", unsubscribedAt: "unsubscribed_at" };
-  const ORDER = { enquiries: "submitted_at", applications: "submitted_at", registrations: "registered_at", subscribers: "subscribed_at", volunteers: "submitted_at", community_members: "submitted_at" };
+  const ORDER = { enquiries: "submitted_at", applications: "submitted_at", registrations: "registered_at", subscribers: "subscribed_at", volunteers: "submitted_at", community_members: "submitted_at", testimonies: "submitted_at", reviews: "submitted_at" };
 
   live.forms = {
     async submitEnquiry(payload) {
@@ -826,6 +848,14 @@
     },
     async submitCommunityMember(payload) {
       const r = await rpc("submit_community_member", { payload });
+      return { ...payload, id: r.id, submittedAt: r.submittedAt };
+    },
+    async submitTestimony(payload) {
+      const r = await rpc("submit_testimony", { payload });
+      return { ...payload, id: r.id, submittedAt: r.submittedAt };
+    },
+    async submitReview(payload) {
+      const r = await rpc("submit_review", { payload });
       return { ...payload, id: r.id, submittedAt: r.submittedAt };
     },
     async volunteerCertificate(email) { return rpc("volunteer_certificate", { p_email: email }); },

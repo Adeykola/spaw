@@ -157,18 +157,22 @@
     "applications.status": "Moved an applicant on",
     "volunteers.status": "Changed a volunteer's status",
     "community_members.status": "Changed a community member's status",
+    "testimonies.status": "Changed a testimony's status",
+    "reviews.status": "Changed a review's status",
     "registrations.status": "Changed a registration",
     "registration.checkin": "Checked someone in",
     "enquiries.delete": "Deleted an enquiry",
     "applications.delete": "Deleted an application",
     "volunteers.delete": "Deleted a volunteer",
     "community_members.delete": "Deleted a community member",
+    "testimonies.delete": "Deleted a testimony",
+    "reviews.delete": "Deleted a review",
     "registrations.delete": "Deleted a registration",
     "subscribers.delete": "Deleted a newsletter address",
   };
   const KINDS = {
     all: ["Everything", () => true],
-    inbox: ["Inbox", (a) => /^(enquiries|applications|registrations|registration|subscribers|volunteers|community_members)\./.test(a)],
+    inbox: ["Inbox", (a) => /^(enquiries|applications|registrations|registration|subscribers|volunteers|community_members|testimonies|reviews)\./.test(a)],
     publishing: ["Publishing", (a) => ["publish", "discard", "restore"].includes(a)],
     uploads: ["Uploads", (a) => a.startsWith("media.")],
     people: ["People", (a) => a.startsWith("people.")],
@@ -177,7 +181,7 @@
   const STATUS_WORDS = {
     new: "new", replied: "replied", confirmed: "confirmed", declined: "declined", archived: "archived",
     received: "to review", shortlisted: "shortlisted", invited: "invited", selected: "selected", "not-selected": "not selected",
-    registered: "registered", cancelled: "cancelled", contacted: "contacted",
+    registered: "registered", cancelled: "cancelled", contacted: "contacted", read: "read", shared: "shared",
   };
 
   function details(row) {
