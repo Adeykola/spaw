@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Where things go, as a share of the artwork's width (x) and height (y).
   const SPOT = {
     name: { x: 0.581, y: 0.572, maxWidth: 0.6, size: 0.042 },
-    signature: { x: 0.846, bottom: 0.9, width: 0.12 },
+    signature: { x: 0.846, bottom: 0.9, width: 0.105 },
     id: { x: 0.208, y: 0.979, size: 0.0128 },
   };
 
