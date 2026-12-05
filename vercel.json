@@ -1,12 +1,12 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/spaw-review", "destination": "/SPAW-Review.html" },
-    { "source": "/Spaw-Review", "destination": "/SPAW-Review.html" },
-    { "source": "/SPAW-review", "destination": "/SPAW-Review.html" },
-    { "source": "/review", "destination": "/SPAW-Review.html" },
-    { "source": "/reviews", "destination": "/SPAW-Review.html" },
-    { "source": "/testimony", "destination": "/testimonies.html" },
-    { "source": "/Testimonies", "destination": "/testimonies.html" }
+    { "source": "/spaw-review", "destination": "/SPAW-Review" },
+    { "source": "/Spaw-Review", "destination": "/SPAW-Review" },
+    { "source": "/SPAW-review", "destination": "/SPAW-Review" },
+    { "source": "/review", "destination": "/SPAW-Review" },
+    { "source": "/reviews", "destination": "/SPAW-Review" },
+    { "source": "/testimony", "destination": "/testimonies" },
+    { "source": "/Testimonies", "destination": "/testimonies" }
   ]
 }
