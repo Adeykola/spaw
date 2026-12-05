@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const ready = Promise.all([
-    loadImage(template, "assets/images/spaw-volunteer-certificate.jpg"),
+    loadImage(template, "assets/images/spaw-volunteer-certificate.jpg?v=2"),
     loadSignature(),
     document.fonts ? Promise.all([
       document.fonts.load(`700 80px "Playfair Display"`),
